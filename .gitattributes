@@ -1,0 +1,10 @@
+# Git hooks are shell scripts: LF on every OS.
+scripts/hooks/* text eol=lf
+
+# catalog.json pins the SHA-256 of every published plugin file, and Shinobi
+# checks it against the bytes GitHub serves, which are the committed ones (LF).
+# These files are LF in every checkout, so the hash worked out on any machine
+# is the hash of what gets served.
+*.mjs text eol=lf
+fitness/standalone/*.mjs text eol=lf
+catalog.json text eol=lf

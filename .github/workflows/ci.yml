@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+# Every job only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    name: "catalog.json is valid; nothing private in the tree"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The dashboard installs straight from these URLs and refuses a file whose
+      # SHA-256 is not the one in the catalog: a typo, or a plugin changed
+      # without `npm run catalog`, is a broken install. This hashes the
+      # committed files (the fitness bundle included); it rebuilds nothing.
+      - run: node .github/scripts/check-catalog.mjs
+      - run: node --test scripts/test/catalog.test.mjs
+      # The helper every plugin's tests use to hold pages and notifications to
+      # the tools' input schemas must give the answers Shinobi gives.
+      - run: node --test test-helpers/check-action-args.test.mjs
+      # A public repository: no e-mail addresses, personal folders, real host
+      # names or credentials in any tracked file.
+      - run: node scripts/check-private.mjs
+
+  fitness:
+    name: "shinobi-plugin-fitness — build + test + bundle up to date"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fitness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      # The catalog installs standalone/ straight from main: it must match src/.
+      - run: npm run bundle && git diff --exit-code -- standalone/
+
+  music:
+    name: "shinobi-plugin-music — test"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: music
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  adguard:
+    name: "shinobi-plugin-adguard — test"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: adguard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  remember:
+    name: "shinobi-plugin-remember — test"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: remember
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  minecraft:
+    name: "shinobi-plugin-minecraft — test"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test

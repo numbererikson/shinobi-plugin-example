@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs before every commit once enabled with:
+#   git config core.hooksPath scripts/hooks
+# Stops a commit that would publish something private (see scripts/check-private.mjs).
+exec node scripts/check-private.mjs
